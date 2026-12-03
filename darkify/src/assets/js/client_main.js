@@ -6392,3 +6392,56 @@ if (document.readyState !== "loading") {
 } else {
   document.addEventListener("DOMContentLoaded", darkify_restore_selected_theme);
 }
+
+/* --------------------------------------------------------------------------
+   Keep dark mode when a theme resets the <html> classes.
+
+   Some themes replace every class on <html> while the page loads instead of
+   adding their own: Salient prints `root.setAttribute("class", "js")` in its
+   <head>, a few lines after this engine has added `darkify_dark_mode_enabled`.
+   The site then opened in light mode for everyone, with Default Dark Mode on
+   (reported 2026-12-02 on a Salient site; the visitor's toggle still worked).
+
+   When the class disappears without Darkify removing it, it is put back, with
+   the palette class (`darkify-<palette>`) that went with it, but only while
+   Darkify's own rules still say "dark" (darkify_check_preloading: the visitor's
+   saved choice, else Default/OS-aware/time-based dark mode). Every route that
+   turns dark mode off itself (the switch, the keyboard shortcut, an OS change)
+   saves the "0" state synchronously first, so it is never undone here. The
+   pre-paint classes (darkify_prepaint, darkify_fouc_guard) are not restored:
+   they only hide the page until the first paint.
+   -------------------------------------------------------------------------- */
+function darkify_guard_html_classes() {
+  if (
+    typeof MutationObserver === "undefined" ||
+    darkify_is_this_admin_panel !== "0" ||
+    _dkf_iframe_disabled
+  ) {
+    return;
+  }
+  const html = document.documentElement;
+  new MutationObserver(function (mutations) {
+    if (html.classList.contains("darkify_dark_mode_enabled")) {
+      return;
+    }
+    const before = (mutations[0].oldValue || "").split(/\s+/);
+    if (before.indexOf("darkify_dark_mode_enabled") === -1) {
+      return;
+    }
+    if (!darkify_check_preloading()) {
+      return;
+    }
+    const restore = before.filter(function (cls) {
+      return (
+        cls === "darkify_dark_mode_enabled" ||
+        (cls.indexOf("darkify-") === 0 && !html.classList.contains(cls))
+      );
+    });
+    html.classList.add.apply(html.classList, restore);
+  }).observe(html, {
+    attributes: true,
+    attributeFilter: ["class"],
+    attributeOldValue: true,
+  });
+}
+darkify_guard_html_classes();
