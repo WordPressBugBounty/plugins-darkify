@@ -2,9 +2,9 @@
 Contributors: themeatelier, darkify, faysal61, shshakib2001, tamimaziz
 Tags: dark mode, night mode, wordpress dark mode, dark, dark theme
 Requires at least: 5.5
-Tested up to: 7.1.3
+Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 2.2.12
+Stable tag: 2.2.13
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -253,15 +253,9 @@ Darkify is fully compatible with the most popular WordPress slider plugins:
 
 == External services ==
 
-Darkify uses the [Appsero](https://appsero.com) SDK to collect some telemetry data upon the user's confirmation. This helps us troubleshoot problems faster and make product improvements.
+Darkify works without any outside account or service. It connects to the service below only in the case described.
 
-Appsero SDK **does not gather any data by default.** The SDK only starts gathering basic telemetry data **when a user allows it via the admin notice**. We collect the data to ensure a great user experience for all our users.
-
-Integrating the Appsero SDK **DOES NOT IMMEDIATELY** start gathering data, **without confirmation from users in any case.**
-
-If you decline the notice, the SDK sends one anonymous request recording that telemetry was declined — it contains a random site identifier only, and no data about you, your site or your visitors. Nothing further is sent, and the weekly telemetry schedule is never started.
-
-Learn more about how [Appsero collects and uses this data](https://appsero.com/privacy-policy/).
+* **WordPress.org Plugin API** (api.wordpress.org): the Help page loads the list of recommended ThemeAtelier plugins. Only the request for the list is sent. [WordPress.org privacy policy](https://wordpress.org/about/privacy/)
 
 == Third-Party Libraries ==
 
@@ -378,6 +372,11 @@ Darkify does not collect personal data and stores user preferences locally in th
 Yes. Every switch (floating, menu, shortcode, Gutenberg block and Elementor widget) is a real button. Visitors can reach it with the Tab key and turn dark mode on or off with Enter or Space. Screen readers announce it as "Dark mode" together with whether it is on or off. Keyboard focus shows a visible outline, and the switch animations follow the visitor's "Reduce motion" setting.
 
 == Changelog ==
+= 2.2.13 – 09 December 2026 =
+* Tested: WordPress 7.2 compatibility.
+* Security: Removed the bundled Appsero usage-tracking SDK. Updating also deletes the settings and the weekly scheduled task it left in your database.
+* Tweak: The readme lists the outside services the plugin can contact.
+
 = 2.2.12 – 03 December 2026 =
 * Fixed: With some themes, such as Salient, the site opened in light mode even with Default Dark Mode turned on, and a visitor who had chosen dark mode got light mode again on the next page. Dark mode now stays on.
 

@@ -3,6 +3,11 @@
 Complete release history for Darkify. The plugin's readme.txt carries only the
 most recent releases, because WordPress.org caps that section at 5,000 words.
 
+= 2.2.13 – 09 December 2026 =
+* Tested: WordPress 7.2 compatibility.
+* Security: Removed the bundled Appsero usage-tracking SDK. Updating also deletes the settings and the weekly scheduled task it left in your database.
+* Tweak: The readme lists the outside services the plugin can contact.
+
 = 2.2.12 – 03 December 2026 =
 * Fixed: With some themes, such as Salient, the site opened in light mode even with Default Dark Mode turned on, and a visitor who had chosen dark mode got light mode again on the next page. Dark mode now stays on.
 

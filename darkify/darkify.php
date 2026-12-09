@@ -18,7 +18,7 @@
  * Description:       Darkify is for a stylish, modern darkmode look that people love.
  * Requires at least: 5.5
  * Requires PHP:      7.2
- * Version:           2.2.12
+ * Version:           2.2.13
  * Author:            ThemeAtelier
  * Author URI:        https://themeatelier.net/
  * License:           GPL-2.0+
@@ -42,7 +42,7 @@ use ThemeAtelier\Darkify\Includes\Darkify;
  * Rename this for your plugin and update it as you release new versions.
  */
 if (!defined('DARKIFY_VERSION')) {
-    define('DARKIFY_VERSION', '2.2.12');
+    define('DARKIFY_VERSION', '2.2.13');
 }
 if (!defined('DARKIFY_FILE')) {
     define('DARKIFY_FILE', __FILE__);
@@ -85,19 +85,26 @@ if (! (is_plugin_active('darkify-pro/darkify-pro.php') || is_plugin_active_for_n
 
 
 /**
- * Initialize the plugin tracker
+ * Remove what the former Appsero usage-tracking SDK stored (the SDK was removed).
+ *
+ * Runs only while something is left, so it is a no-op once the site is clean.
  *
  * @return void
  */
-function darkify_appsero_init()
+function darkify_remove_appsero_data() // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Uses the plugin's established prefix.
 {
-    if (!class_exists('DarkifyAppSero\Insights')) {
-        require_once DARKIFY_PATH . 'src/Admin/appsero/Client.php';
+    $prefix  = 'darkify';
+    $hook    = $prefix . '_tracker_send_event';
+    $options = array('_allow_tracking', '_tracking_notice', '_tracking_last_send', '_tracking_skipped', '_tracker_data');
+    $found   = (bool) wp_next_scheduled($hook);
+    foreach ($options as $suffix) {
+        if (false !== get_option($prefix . $suffix)) {
+            $found = true;
+            delete_option($prefix . $suffix);
+        }
     }
-
-    $client = new DarkifyAppSero\Client('16b2d91f-fd42-42d1-b199-5ae98213496a', 'Darkify Dark Mode', __FILE__);
-    // Active insights
-    $client->insights()->init();
+    if ($found) {
+        wp_clear_scheduled_hook($hook);
+    }
 }
-
-add_action('plugins_loaded', 'darkify_appsero_init');
+add_action('plugins_loaded', 'darkify_remove_appsero_data');
