@@ -4,7 +4,7 @@ Tags: dark mode, night mode, wordpress dark mode, dark, dark theme
 Requires at least: 5.5
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 2.2.13
+Stable tag: 2.2.14
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -372,6 +372,9 @@ Darkify does not collect personal data and stores user preferences locally in th
 Yes. Every switch (floating, menu, shortcode, Gutenberg block and Elementor widget) is a real button. Visitors can reach it with the Tab key and turn dark mode on or off with Enter or Space. Screen readers announce it as "Dark mode" together with whether it is on or off. Keyboard focus shows a visible outline, and the switch animations follow the visitor's "Reduce motion" setting.
 
 == Changelog ==
+= 2.2.14 – 11 December 2026 =
+* Fixed: Posts written in a front-end editor while dark mode was on, such as BuddyBoss and bbPress forum posts, were saved with Darkify's own classes and attributes inside them. Darkify now leaves the text being written alone and removes this markup from anything pasted into an editor.
+
 = 2.2.13 – 09 December 2026 =
 * Tested: WordPress 7.2 compatibility.
 * Security: Removed the bundled Appsero usage-tracking SDK. Updating also deletes the settings and the weekly scheduled task it left in your database.

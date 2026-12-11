@@ -3,6 +3,9 @@
 Complete release history for Darkify. The plugin's readme.txt carries only the
 most recent releases, because WordPress.org caps that section at 5,000 words.
 
+= 2.2.14 – 11 December 2026 =
+* Fixed: Posts written in a front-end editor while dark mode was on, such as BuddyBoss and bbPress forum posts, were saved with Darkify's own classes and attributes inside them. Darkify now leaves the text being written alone and removes this markup from anything pasted into an editor.
+
 = 2.2.13 – 09 December 2026 =
 * Tested: WordPress 7.2 compatibility.
 * Security: Removed the bundled Appsero usage-tracking SDK. Updating also deletes the settings and the weekly scheduled task it left in your database.

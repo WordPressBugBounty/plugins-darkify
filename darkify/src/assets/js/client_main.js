@@ -950,6 +950,110 @@ function darkify_is_excluded_from_adaptation(element) {
 }
 
 /**
+ * Is this element inside an editable region (contenteditable, or the body of a
+ * same-origin editor iframe)?
+ *
+ * The region's own root is deliberately left out: painting it dark is what
+ * makes the editor readable, and its attributes are not part of the innerHTML
+ * an editor submits. Only what is inside it, the text being written, is off
+ * limits.
+ */
+function darkify_is_inside_editable(element) {
+  var parent = element.parentElement;
+  return !!(parent && parent.isContentEditable);
+}
+
+/**
+ * Strip the markers the engine stamps (its per-element `darkify_*` classes,
+ * `data-darkify*` attributes, `--darkify*` inline properties) from inside an
+ * editable region. Only the engine's own classes go: `darkify_ignore` and the
+ * switcher's classes are things an author may write on purpose, so they stay.
+ *
+ * The gate above stops new stamping, but markers still reach an editor two
+ * ways: content an editor loads and only then makes editable (editing an
+ * existing post), and HTML pasted or dropped from a page that was in dark mode.
+ */
+var DARKIFY_ENGINE_CLASS =
+  /^darkify_(processed|style_[a-z_]+|replaced_(image|video)|inverted_(image|inline_svg)|gradient_flattened|overlay_flattened|shadow_neutralized|icon_recoloured|no_transition|color_overridden|self_themed|ovr_[a-z]+|border_keep_[a-z_]*|attention_[a-z_]*|changed_(video_)?brightness_and_grayscale)$/;
+
+function darkify_strip_editable_markers(host) {
+  if (!host || !host.querySelectorAll) {
+    return;
+  }
+  host.querySelectorAll("*").forEach(function (el) {
+    for (var i = el.attributes.length - 1; i >= 0; i--) {
+      var name = el.attributes[i].name;
+      if (name.indexOf("data-darkify") === 0) {
+        el.removeAttribute(name);
+      }
+    }
+    if (el.classList && el.classList.length) {
+      var removedClass = false;
+      Array.prototype.slice.call(el.classList).forEach(function (cls) {
+        if (DARKIFY_ENGINE_CLASS.test(cls)) {
+          el.classList.remove(cls);
+          removedClass = true;
+        }
+      });
+      if (removedClass && !el.classList.length) {
+        el.removeAttribute("class");
+      }
+    }
+    if (el.style && el.hasAttribute("style")) {
+      var removedProp = false;
+      for (var j = el.style.length - 1; j >= 0; j--) {
+        var prop = el.style[j];
+        if (prop.indexOf("--darkify") === 0) {
+          el.style.removeProperty(prop);
+          removedProp = true;
+        }
+      }
+      if (removedProp && !el.getAttribute("style")) {
+        el.removeAttribute("style");
+      }
+    }
+  });
+}
+
+/** The outermost editable element around `node`, or null. */
+function darkify_editable_host(node) {
+  var el = node && node.nodeType === 1 ? node : node && node.parentElement;
+  if (!el || !el.isContentEditable) {
+    return null;
+  }
+  while (el.parentElement && el.parentElement.isContentEditable) {
+    el = el.parentElement;
+  }
+  return el;
+}
+
+(function () {
+  if (typeof document === "undefined" || !document.addEventListener) {
+    return;
+  }
+  var pending = typeof WeakSet === "function" ? new WeakSet() : null;
+  function schedule(event) {
+    var host = darkify_editable_host(event.target);
+    if (!host || (pending && pending.has(host))) {
+      return;
+    }
+    if (pending) {
+      pending.add(host);
+    }
+    // After the paste/drop/keystroke has landed in the DOM.
+    setTimeout(function () {
+      if (pending) {
+        pending.delete(host);
+      }
+      darkify_strip_editable_markers(host);
+    }, 0);
+  }
+  ["focusin", "paste", "drop", "input"].forEach(function (type) {
+    document.addEventListener(type, schedule, true);
+  });
+})();
+
+/**
  * Is this element inside something the engine must not touch at all?
  *
  * "Off limits" has to mean untouched: no classes, no `data-darkify-*`
@@ -989,6 +1093,13 @@ function darkify_is_off_limits(element) {
   }
 
   if (element.closest(".darkify_switch, .darkify_ignore")) {
+    return true;
+  }
+
+  // Text someone is writing. Forum, comment and activity editors (BuddyBoss,
+  // bbPress, TinyMCE, Medium Editor) save their editable region's innerHTML, so
+  // any class or `data-darkify-*` stamped inside it is saved into the post.
+  if (darkify_is_inside_editable(element)) {
     return true;
   }
 
