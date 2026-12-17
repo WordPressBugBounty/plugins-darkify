@@ -41,6 +41,14 @@ class Assets
         'darkify-help',
     ];
 
+    /**
+     * CodeMirror settings per language for window.darkifyAdmin.codeEditor
+     * (false where syntax highlighting is off), set in enqueue().
+     *
+     * @var array<string,array|false>
+     */
+    private $code_editor = ['css' => false, 'javascript' => false];
+
     public function __construct()
     {
         \add_action('admin_enqueue_scripts', [$this, 'enqueue'], 100);
@@ -90,6 +98,15 @@ class Assets
         if (! $this->is_darkify_admin_page()) {
             return;
         }
+
+        // WordPress's own CodeMirror for the Custom CSS / JS fields (see
+        // darkify-react/src/components/CodeEditor.jsx). Each call returns that
+        // language's settings, or false when the admin has syntax highlighting
+        // turned off in their profile; the field is then a plain textarea.
+        $this->code_editor = [
+            'css'        => \wp_enqueue_code_editor(['type' => 'text/css']),
+            'javascript' => \wp_enqueue_code_editor(['type' => 'application/javascript']),
+        ];
 
         // Printed independently of the bundle handle so it is available both to
         // the built bundle and to the Vite dev server during development.
@@ -177,6 +194,7 @@ class Assets
             // before swapping in the admin's unsaved settings (see PreviewRest).
             'homeUrl'      => \esc_url_raw(\home_url('/')),
             'previewNonce' => \wp_create_nonce(\ThemeAtelier\Darkify\Admin\Rest\PreviewRest::PREVIEW_NONCE_ACTION),
+            'codeEditor'   => $this->code_editor,
         ];
     }
 }

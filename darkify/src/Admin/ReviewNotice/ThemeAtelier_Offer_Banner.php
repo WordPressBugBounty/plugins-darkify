@@ -133,6 +133,7 @@ class ThemeAtelier_Offer_Banner {
 					class="notice-dismiss themeatelier-offer-banner-dismiss"
 					data-offer-id="<?php echo esc_attr( $offer['id'] ); ?>"
 					data-nonce="<?php echo esc_attr( $nonce ); ?>">
+					<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this offer', 'darkify' ); ?></span>
 				</button>
 			</div>
 				<?php
@@ -163,7 +164,15 @@ class ThemeAtelier_Offer_Banner {
 	 */
 	public function dismiss_offer_banner() {
 		check_ajax_referer( 'darkify_offer_dismiss', 'nonce' );
-		$offer_id = isset( $_POST['offer_id'] ) ? sanitize_text_field( wp_unslash( $_POST['offer_id'] ) ) : '';
+		// Only the people the banner is shown to, and only its own offers:
+		// the id becomes part of an option name.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		$offer_id = isset( $_POST['offer_id'] ) ? sanitize_key( wp_unslash( $_POST['offer_id'] ) ) : '';
+		if ( ! in_array( $offer_id, wp_list_pluck( $this->get_active_offers(), 'id' ), true ) ) {
+			wp_send_json_error( null, 400 );
+		}
 
 		update_option( 'themeatelier_offer_banner_dismissed_' . $offer_id, true );
 
