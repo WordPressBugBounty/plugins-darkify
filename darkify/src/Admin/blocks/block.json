@@ -1,5 +1,5 @@
 {
-	"apiVersion": 2,
+	"apiVersion": 3,
 	"name": "darkify/switcher",
 	"title": "Dark Mode Switcher",
 	"category": "widgets",

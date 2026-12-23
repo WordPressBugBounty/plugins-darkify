@@ -569,12 +569,12 @@ if ($enable_scrollbar_dark) {
      * (tags/ampersands are \u-escaped).
      */
     ?>
-    var darkify_allowed_elements = <?php echo darkify_js_string($this->utils->generateAllowedElementsStr($options)); ?>;
-    var darkify_allowed_elements_raw = <?php echo darkify_js_string($allowed_elements); ?>;
+    var darkify_allowed_elements = <?php echo darkify_js_string($this->utils->generateAllowedElementsStr($options)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON string literal made by wp_json_encode() with tags, quotes and ampersands \u-escaped. ?>;
+    var darkify_allowed_elements_raw = <?php echo darkify_js_string($allowed_elements); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON string literal made by wp_json_encode() with tags, quotes and ampersands \u-escaped. ?>;
     var darkify_allowed_elements_force_to_correct = "<?php echo esc_attr($allowed_elements_force_to_correct); ?>";
 
-    var darkify_disallowed_elements = <?php echo darkify_js_string($this->utils->generateDisallowedElementsStr($options, $this->external_support)); ?>;
-    var darkify_disallowed_elements_raw = <?php echo darkify_js_string($disallowed_elements); ?>;
+    var darkify_disallowed_elements = <?php echo darkify_js_string($this->utils->generateDisallowedElementsStr($options, $this->external_support)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON string literal made by wp_json_encode() with tags, quotes and ampersands \u-escaped. ?>;
+    var darkify_disallowed_elements_raw = <?php echo darkify_js_string($disallowed_elements); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON string literal made by wp_json_encode() with tags, quotes and ampersands \u-escaped. ?>;
     var darkify_disallowed_elements_force_to_correct = "<?php echo esc_attr($disallowed_elements_force_to_correct); ?>";
 
     var darkify_allowed_btn_class = <?php echo json_encode($this->utils->addButtonClassByDarkify($options)); ?>;

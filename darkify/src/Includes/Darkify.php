@@ -16,6 +16,7 @@ use ThemeAtelier\Darkify\Admin\Assets;
 use ThemeAtelier\Darkify\Admin\Menu;
 use ThemeAtelier\Darkify\Admin\Rest\HelpRest;
 use ThemeAtelier\Darkify\Admin\Rest\PreviewRest;
+use ThemeAtelier\Darkify\Admin\Rest\SignupRest;
 use ThemeAtelier\Darkify\Admin\Rest\SettingsRest;
 use ThemeAtelier\Darkify\Frontend\Frontend;
 
@@ -244,6 +245,8 @@ class Darkify
         // Constructed unconditionally (not admin-only): its `init` hook also has
         // to fire on the frontend iframe request to swap in the preview values.
         new PreviewRest();
+        // The one-time "setup tips by email" card on Darkify's own screens.
+        new SignupRest();
     }
 
     /**

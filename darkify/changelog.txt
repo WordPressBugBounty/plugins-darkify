@@ -3,6 +3,15 @@
 Complete release history for Darkify. The plugin's readme.txt carries only the
 most recent releases, because WordPress.org caps that section at 5,000 words.
 
+= 2.2.17 – 23 December 2026 =
+* Fixed: Help page > Recommended: the plugin icons use the address the WordPress.org plugins API reports instead of a guessed `icon-256x256.png`. Those files no longer exist, so most icons returned 404 and were hidden. The cached plugin list has a new name (`darkify_ta_plugins_v2`), so the icons are back right after updating.
+* Improved: The Dark Mode Switcher block declares `apiVersion` 3. WordPress no longer logs "Block with API version 2 or lower is deprecated" for it.
+* Tweak: Plugin Check exceptions with reasons in `header_script.php` and `Menu.php`; the output is unchanged.
+
+= 2.2.16 – 23 December 2026 =
+* New: Optional email sign-up card on Darkify's admin screens (administrators only, not shown with Pro). The address goes to `https://darkifywp.com/wp-json/darkify-util/v1/setup-signup` only when the button is clicked; signing up or closing it is saved for the site, and the saved answer is removed on uninstall.
+* Tweak: The readme describes Better Chat Support 3.x.
+
 = 2.2.15 – 17 December 2026 =
 * Improved: The Custom CSS / Custom JS fields use the CodeMirror editor that ships with WordPress (`wp_enqueue_code_editor()`, `wp.codeEditor`) instead of the Monaco editor, which `@monaco-editor/react` loaded from cdn.jsdelivr.net at runtime. Nothing in the admin loads from a third-party CDN any more. With syntax highlighting turned off in the user's profile the fields are plain textareas.
 * Security: `dismiss_offer_banner()` now requires `manage_options` and accepts only the id of a currently active offer; before, any logged-in user with the nonce could make it save an option named `themeatelier_offer_banner_dismissed_<anything>`. The dismiss button has screen-reader text.

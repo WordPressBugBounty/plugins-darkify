@@ -16,6 +16,7 @@
 namespace ThemeAtelier\Darkify\Admin;
 
 use ThemeAtelier\Darkify\Admin\Rest\AbstractRestController;
+use ThemeAtelier\Darkify\Admin\Rest\SignupRest;
 
 if (! defined('ABSPATH')) {
     die;
@@ -195,6 +196,8 @@ class Assets
             'homeUrl'      => \esc_url_raw(\home_url('/')),
             'previewNonce' => \wp_create_nonce(\ThemeAtelier\Darkify\Admin\Rest\PreviewRest::PREVIEW_NONCE_ACTION),
             'codeEditor'   => $this->code_editor,
+            // The one-time "setup tips by email" card.
+            'signup'       => SignupRest::config(),
         ];
     }
 }

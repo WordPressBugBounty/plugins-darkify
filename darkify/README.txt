@@ -4,7 +4,7 @@ Tags: dark mode, night mode, wordpress dark mode, dark, dark theme
 Requires at least: 5.5
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 2.2.15
+Stable tag: 2.2.17
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -253,9 +253,10 @@ Darkify is fully compatible with the most popular WordPress slider plugins:
 
 == External services ==
 
-Darkify works without any outside account or service. It connects to the service below only in the case described.
+Darkify works without any outside account or service. It connects to the services below only in the cases described.
 
 * **WordPress.org Plugin API** (api.wordpress.org): the Help page loads the list of recommended ThemeAtelier plugins. Only the request for the list is sent. [WordPress.org privacy policy](https://wordpress.org/about/privacy/)
+* **darkifywp.com** (our own site): only if you enter your email address in the "Get Darkify setup tips by email" card and click the button. Your server then sends that address, and nothing else about you or your site, so we can email you setup tips, news and offers. You can unsubscribe in every email. If you close the card, nothing is sent and it does not come back. [Terms](https://themeatelier.net/terms-conditions/), [privacy policy](https://themeatelier.net/privacy-policy/)
 
 == Third-Party Libraries ==
 
@@ -275,7 +276,7 @@ Dark Reader runs entirely in the browser on the pages you are already viewing. I
 
 ➡️ **[Eventful for Elementor – Events Showcase For The Events Calendar and Elementor](https://wordpress.org/plugins/eventful-for-elementor/)** -  An Elementor addon for The Events Calendar that lets you design and display events using Elementor widgets with advanced, responsive layouts.
 
-➡️ **[Better Chat Support For Messenger](https://wordpress.org/plugins/better-chat-support/)** -  A Facebook Messenger chat plugin that allows visitors to contact you instantly through Messenger with customizable chat bubbles.
+➡️ **[Better Chat Support](https://wordpress.org/plugins/better-chat-support/)** – Free live chat for WordPress: visitors chat on your site and you reply from an inbox in wp-admin, plus Messenger, WhatsApp and Telegram buttons.
 
 == Installation ==
 
@@ -372,6 +373,13 @@ Darkify does not collect personal data and stores user preferences locally in th
 Yes. Every switch (floating, menu, shortcode, Gutenberg block and Elementor widget) is a real button. Visitors can reach it with the Tab key and turn dark mode on or off with Enter or Space. Screen readers announce it as "Dark mode" together with whether it is on or off. Keyboard focus shows a visible outline, and the switch animations follow the visitor's "Reduce motion" setting.
 
 == Changelog ==
+= 2.2.17 – 23 December 2026 =
+* Fixed: Most plugin icons were missing on the Recommended tab of Darkify's Help page.
+* Improved: The Dark Mode Switcher block uses the current block version (API version 3), so WordPress no longer logs a deprecation notice for it.
+
+= 2.2.16 – 23 December 2026 =
+* New: An optional card in the Darkify admin to get setup tips by email. Nothing is sent unless you sign up, and closing it hides it for good.
+
 = 2.2.15 – 17 December 2026 =
 * Improved: The Custom CSS and Custom JS fields use the code editor built into WordPress instead of loading one from an outside server (cdn.jsdelivr.net). With syntax highlighting turned off in your profile, they are plain text boxes.
 * Security: The offer banner's dismiss button checks that the user can manage the site and accepts only the plugin's own offers. It also has a label for screen readers.

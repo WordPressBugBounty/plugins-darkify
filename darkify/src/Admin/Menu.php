@@ -236,6 +236,7 @@ class Menu
             . '#adminmenu .toplevel_page_' . self::PAGE_SLUG . '.wp-has-current-submenu div.wp-menu-image.svg'
             . '{opacity:1;}';
 
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed CSS; $icon matched the strict base64 pattern above.
         echo '<style id="darkify-menu-icon">' . $css . '</style>';
     }
 

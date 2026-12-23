@@ -63,7 +63,7 @@ class HelpRest extends AbstractRestController
      * Slugs hidden from the Recommended tab — the same set the classic Darkify
      * Help page hid (Help.php `$not_show_plugin_list`), which hides Darkify
      * itself and leaves Chat Help, Eventful, Domain For Sale, Better Chat
-     * Support, Greet Bubble and Eventful for Elementor showing.
+     * Support, GreetPlayer and Eventful for Elementor showing.
      *
      * @var array<int,string>
      */
@@ -84,7 +84,7 @@ class HelpRest extends AbstractRestController
     ];
 
     /** Transient key for the WordPress.org author-plugins response. */
-    const TRANSIENT = 'darkify_ta_plugins';
+    const TRANSIENT = 'darkify_ta_plugins_v2';
 
     public function register_routes(): void
     {
@@ -171,6 +171,25 @@ class HelpRest extends AbstractRestController
     }
 
     /**
+     * The icon address the plugins API reports for a plugin. It carries the
+     * current file type and revision, which a hand-built address can't know.
+     * Only https addresses on w.org are used.
+     *
+     * @param object $pl Plugin entry from the plugins API.
+     */
+    private static function plugin_icon($pl): string
+    {
+        $icons = isset($pl->icons) ? (array) $pl->icons : [];
+        foreach (['2x', '1x', 'svg', 'default'] as $size) {
+            $url = $icons[$size] ?? '';
+            if (\is_string($url) && \preg_match('#^https://([a-z0-9-]+\.)*w\.org/#i', $url)) {
+                return \esc_url_raw($url);
+            }
+        }
+        return '';
+    }
+
+    /**
      * GET /help/recommended-plugins — ThemeAtelier's wp.org plugins with live
      * install/active state, sorted by active installs.
      */
@@ -193,6 +212,7 @@ class HelpRest extends AbstractRestController
                     'num_ratings',
                     'short_description',
                     'author',
+                    'icons' => true,
                 ],
             ];
             $request = [
@@ -218,6 +238,7 @@ class HelpRest extends AbstractRestController
                             'rating'            => $pl->rating,
                             'num_ratings'       => $pl->num_ratings,
                             'short_description' => \html_entity_decode($pl->short_description, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                            'icon'              => self::plugin_icon($pl),
                         ];
                     }
                 }
@@ -245,17 +266,6 @@ class HelpRest extends AbstractRestController
 
             $plugin_file = self::PLUGIN_FILES[$plugin_slug] ?? $plugin_slug . '.php';
 
-            // A few wp.org icons aren't PNGs.
-            $image_type = 'png';
-            switch ($plugin_slug) {
-                case 'postify':
-                    $image_type = 'jpg';
-                    break;
-                case 'darkify':
-                    $image_type = 'gif?rev=3301202';
-                    break;
-            }
-
             $is_installed = \file_exists(WP_PLUGIN_DIR . '/' . $plugin_slug . '/' . $plugin_file);
             $is_active    = $is_installed && \is_plugin_active($plugin_slug . '/' . $plugin_file);
 
@@ -267,7 +277,7 @@ class HelpRest extends AbstractRestController
                 'rating'            => $plugin['rating'],
                 'num_ratings'       => $plugin['num_ratings'],
                 'short_description' => \html_entity_decode($plugin['short_description'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                'icon'              => 'https://ps.w.org/' . $plugin_slug . '/assets/icon-256x256.' . $image_type,
+                'icon'              => $plugin['icon'],
                 'is_installed'      => $is_installed,
                 'is_active'         => $is_active,
                 'install_url'       => \wp_nonce_url(\self_admin_url('update.php?action=install-plugin&plugin=' . $plugin_slug), 'install-plugin_' . $plugin_slug),

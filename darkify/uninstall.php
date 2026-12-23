@@ -45,6 +45,7 @@ function darkify_delete_plugin_data()
         'darkify_pro_db_version',
         'darkify_pro_first_version',
         'darkify_pro_activation_date',
+        'darkify_email_signup',
         'themeatelier_offer_banner_dismissed_new_year_2026',
     ];
 
